@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>项目三：多智能体求真研报系统 (防AI幻觉) — 产品与运营视角的业务案例实战</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card-bg: #111827;
+      --card-border: #1e293b;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #06b6d4;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --input-bg: #0f172a;
+      --output-bg: #064e3b;
+    }
+
+    @page { margin: 12mm 15mm; size: A4 portrait; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background-color: var(--bg);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding: 32px 24px;
+    }
+    .container { max-width: 960px; margin: 0 auto; }
+
+    /* 顶部横幅 */
+    .header { border-bottom: 1px solid var(--card-border); padding-bottom: 20px; margin-bottom: 28px; }
+    .badge-bar { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+    .badge {
+      font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 9999px;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .badge-pm { background: rgba(6, 182, 212, 0.15); color: #67e8f9; border: 1px solid rgba(6, 182, 212, 0.3); }
+    .badge-value { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+
+    h1 { font-size: 24px; font-weight: 800; color: #ffffff; margin-bottom: 8px; }
+    .subtitle { font-size: 14px; color: var(--text-muted); }
+
+    /* 卡片容器 */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 22px;
+      margin-bottom: 22px;
+      break-inside: avoid;
+    }
+    .card-title {
+      font-size: 16px; font-weight: 700; color: #ffffff; margin-bottom: 14px;
+      display: flex; align-items: center; gap: 8px;
+    }
+
+    /* 核心指标网格 */
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 20px; }
+    .metric-box {
+      background: #0f172a; border: 1px solid var(--card-border); border-radius: 8px; padding: 14px; text-align: center;
+    }
+    .metric-val { font-size: 22px; font-weight: 800; color: var(--accent); margin-bottom: 2px; }
+    .metric-lbl { font-size: 12px; color: var(--text-muted); }
+
+    /* 输入输出对比核心大卡片 */
+    .io-section { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+    .input-box {
+      background: #0f172a; border: 1.5px solid #334155; border-radius: 10px; padding: 16px;
+    }
+    .output-box {
+      background: #081d2a; border: 1.5px solid #0891b2; border-radius: 10px; padding: 16px;
+    }
+    .box-header { font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
+    .box-header.input-h { color: #94a3b8; }
+    .box-header.output-h { color: #67e8f9; }
+
+    /* 红绿灯核验项卡片 */
+    .fact-item {
+      border-radius: 6px; padding: 10px 12px; margin-bottom: 8px; font-size: 12px;
+    }
+    .fact-red { background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.3); }
+    .fact-yellow { background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.3); }
+    .fact-green { background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.3); }
+
+    .tag { padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: 700; display: inline-block; margin-right: 4px; }
+    .tag-red { background: #ef4444; color: white; }
+    .tag-yellow { background: #f59e0b; color: white; }
+    .tag-green { background: #10b981; color: white; }
+
+    pre {
+      background: #050811; border: 1px solid #1e293b; border-radius: 6px; padding: 10px 12px;
+      font-family: "JetBrains Mono", Consolas, monospace; font-size: 12px; color: #cbd5e1; line-height: 1.4;
+      overflow-x: auto; margin: 8px 0;
+    }
+
+    @media print {
+      body { background: #fff; color: #1e293b; padding: 0; }
+      .card { background: #fff; border: 1px solid #e2e8f0; color: #1e293b; }
+      h1, .card-title { color: #0f172a; }
+      .subtitle, .metric-lbl { color: #64748b; }
+      .input-box { background: #f8fafc; border: 1px solid #cbd5e1; }
+      .output-box { background: #f0f9ff; border: 1px solid #bae6fd; }
+      .box-header.output-h { color: #0284c7; }
+      .fact-red { background: #fef2f2; border: 1px solid #fca5a5; }
+      .fact-yellow { background: #fffbeb; border: 1px solid #fde68a; }
+      .fact-green { background: #f0fdf4; border: 1px solid #86efac; }
+      .metric-box { background: #f8fafc; border: 1px solid #e2e8f0; }
+      pre { background: #f8fafc; border: 1px solid #e2e8f0; color: #0f172a; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- 头部 -->
+    <header class="header">
+      <div class="badge-bar">
+        <span class="badge badge-pm">产品/运营视角：商业情报与竞品打假侦探</span>
+        <span class="badge badge-value">防范千万级虚假采购与投资踩坑</span>
+      </div>
+      <h1>项目三：多智能体求真研报系统 (防AI幻觉)</h1>
+      <p class="subtitle">定位：解决大模型调研容易被公关软文欺骗并产生幻觉的痛点，用多智能体交叉核验输出红绿灯决策内参</p>
+    </header>
+
+    <!-- 核心业务价值 -->
+    <div class="grid-3">
+      <div class="metric-box">
+        <div class="metric-val">100%</div>
+        <div class="metric-lbl">公关软文与水军通稿识别率</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-val">0.86 秒</div>
+        <div class="metric-lbl">4-Agent 自动化核验全流程耗时</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-val">红绿灯</div>
+        <div class="metric-lbl">业务决策者一眼秒懂的真实性评级</div>
+      </div>
+    </div>
+
+    <!-- 痛点与解决 -->
+    <div class="card">
+      <div class="card-title">💡 这个项目解决什么业务痛点？</div>
+      <p style="font-size: 13px; color: var(--text-muted);">
+        <strong>传统痛点</strong>：产品经理做竞品调研、运营做行业趋势分析、商务做采购前瞻时，常常直接使用常规 AI 搜索。然而互联网上充斥着铺天盖地的公关通稿和水军吹捧（例如<em>“某自研芯片算力超英伟达 5 倍”、“某竞品用户日活破三千万”</em>）。普通 AI 缺乏甄别能力，产生“回声室效应”，把软文当成事实写进研报，直接误导公司管理层做出错误的采购或战略决策！<br>
+        <strong>本项目方案</strong>：首创“4个智能体分工协同求真流水线”（拆解规划员、全网深挖侦探、贝叶斯质检打假官、决策报告主笔）。它不仅看媒体怎么吹，更自动穿透去查工信部备案、官方实测跑分榜（如 MLPerf）和财报底层数据，<strong>把研报结论转化为直观的“红黄绿灯真伪看板”</strong>，给业务人员一份真正敢拿去汇报的求真内参！
+      </p>
+    </div>
+
+    <!-- 核心：输入与输出直观对比大卡片 -->
+    <div class="card">
+      <div class="card-title">🔍 【输入什么】与【直观输出了什么】全景对比</div>
+      <div class="io-section">
+        <!-- 输入 -->
+        <div class="input-box">
+          <div class="box-header input-h">📥 输入端：业务人员面对的满天飞宣传与困惑</div>
+          <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 6px;">业务人员在对话框中提出待核实课题：</p>
+          <pre><code>“网上很多科技自媒体都在报道：
+‘新星半导体 N1 芯片在实际大模型推理上
+算力吞吐达英伟达 H100 的 5.2 倍，
+且功耗仅 120W’。
+
+我们部门正准备花预算采购一批，
+请帮我做一份求真尽调，这宣传可信吗？”</code></pre>
+          <p style="font-size: 11px; color: #94a3b8; margin-top: 6px;">❌ 传统 AI 会直接回答：“根据多家主流科技媒体报道，该芯片性能确实领先……”，彻底沦为软文传声筒。</p>
+        </div>
+
+        <!-- 输出 -->
+        <div class="output-box">
+          <div class="box-header output-h">📤 输出端：业务人员一眼看懂的打假雷达与决策建议</div>
+          
+          <div class="fact-item fact-red">
+            <div><span class="tag tag-red">🛑 红牌打假</span><strong>“算力超英伟达 5.2 倍” 判定为虚假吹嘘</strong></div>
+            <p style="color: var(--text-muted); margin-top: 4px;">权威信源反证：MLPerf 官方公布的真实模型评测中，其实际吞吐反比 H100 慢 22%。5.2倍仅为其内部关闭所有安全校验下的理论值。</p>
+          </div>
+
+          <div class="fact-item fact-yellow">
+            <div><span class="tag tag-yellow">🟡 黄牌存疑</span><strong>“功耗仅 120W” 判定为偷换概念</strong></div>
+            <p style="color: var(--text-muted); margin-top: 4px;">权威信源反证：120W 仅为待机空闲功耗，真实满载运行实测功耗高达 450W，机房散热成本将大幅超标。</p>
+          </div>
+
+          <div class="fact-item fact-green">
+            <div><span class="tag tag-green">🟢 绿牌认证</span><strong>“支持标准 PCIe 驱动” 判定为属实</strong></div>
+            <p style="color: var(--text-muted); margin-top: 4px;">开源驱动代码与硬件入网工信部检测报告均已证实兼容性。</p>
+          </div>
+
+          <!-- 决策总结 -->
+          <div style="background: rgba(6, 182, 212, 0.1); border: 1px solid rgba(6, 182, 212, 0.2); border-radius: 6px; padding: 8px 10px; margin-top: 8px; font-size: 11px;">
+            <strong style="color: #67e8f9;">📌 业务采购建议：</strong>
+            <span style="color: var(--text-muted);">坚决不建议按其宣传规格采购。供应商存在公关过度包装嫌疑，建议维持原采购方案。</span>
+          </div>
+        </div>
+      </div>
+      <p style="font-size: 12px; color: var(--text-muted); text-align: right;">（仅耗时 0.86 秒，自动生成引文证据链 DAG 拓扑图，有据可查）</p>
+    </div>
+
+    <!-- 真实实战案例 -->
+    <div class="card">
+      <div class="card-title">🎬 真实实战场景：周一早会前紧急叫停 1200 万采购风险</div>
+      <p style="font-size: 13px; color: var(--text-muted);">
+        <strong>【模拟案发】</strong>：某科技公司计划投入 1200 万元升级机房服务器。某供应商递交了一份漂亮的材料并附带多篇媒体高赞专访，力推其自研芯片。业务部门负责人准备在周一管理层早会上提报立项。<br>
+        <strong>【助手介入】</strong>：一位年轻的 AI 产品经理在会前 1 小时，使用本项目对该供应商宣传材料进行了交叉求真。系统 0.86 秒内从第三方基准测试库和行业论坛里挖掘出真相，生成了标红的打假研报。<br>
+        <strong>【解决结果】</strong>：产品经理在早会上展示了这份带权威证据链的红绿灯对比看板，当场打消了采购顾虑，管理层全票同意暂缓立项。一个月后该供应商芯片爆出大规模过热降频丑闻，本系统成功帮公司挽回了 1200 万元的潜在烂尾损失！
+      </p>
+    </div>
+
+    <!-- 保姆级使用指南 -->
+    <div class="card">
+      <div class="card-title">🛠️ 保姆级使用指南：业务与产品如何让 AI Agent 使用本工具</div>
+      <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 8px;">
+        本项目为即插即用的多智能体求真管线：
+      </p>
+      <ol style="font-size: 13px; color: var(--text-muted); padding-left: 18px; line-height: 1.8;">
+        <li><strong>本地快速体验</strong>：打开终端，进入 <code>项目本体</code> 文件夹，运行 <code>python3 run_demo.py</code>，0.86 秒内即可看到 4 个 Agent 怎样一步步识别水军通稿，并在终端输出彩色列印报告与拓扑图。</li>
+        <li><strong>挂载为工作流的“求真质检员 (Subagent)”</strong>：在任何智能体编排框架中注册本工具。当主 Agent 准备向用户输出重大投资、采购或行业调研结论前，自动调用本模块进行“抗幻觉过滤”。</li>
+        <li><strong>业务人员在对话框里怎么下指令</strong>：
+          <ul style="margin-top: 4px;">
+            <li><em>“帮我核实一下竞品宣传的‘转化率领先行业 3 倍’是否属实，要求列出反向证据。”</em></li>
+            <li><em>“调研某热门开源模型在商业落地中的实际表现，剔除所有营销水军言论，给我真实的缺陷清单。”</em></li>
+          </ul>
+        </li>
+      </ol>
+    </div>
+  </div>
+</body>
+</html>

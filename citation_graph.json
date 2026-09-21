@@ -1,0 +1,238 @@
+{
+  "nodes": [
+    {
+      "id": "SRC-01",
+      "type": "source",
+      "label": "SRC-01: ArXiv:2405.1120 - Rigorous Empirical Evalu...",
+      "metadata": {
+        "title": "ArXiv:2405.1120 - Rigorous Empirical Evaluation of Nexus-100B Architecture",
+        "domain": "arxiv.org (Academic Preprint / Peer Reviewed)",
+        "credibility": 0.95,
+        "publish_date": "2025-05-18"
+      }
+    },
+    {
+      "id": "SRC-03",
+      "type": "source",
+      "label": "SRC-03: Stanford HELM Independent Reproducibility ...",
+      "metadata": {
+        "title": "Stanford HELM Independent Reproducibility Audit: Nexus-100B",
+        "domain": "crfm.stanford.edu (Academic Benchmark Consortium)",
+        "credibility": 0.92,
+        "publish_date": "2025-06-02"
+      }
+    },
+    {
+      "id": "SRC-04",
+      "type": "source",
+      "label": "SRC-04: Semiconductor & AI Cluster Economics Quart...",
+      "metadata": {
+        "title": "Semiconductor & AI Cluster Economics Quarterly Review",
+        "domain": "semi-insights.io (Industry Technical Analysis)",
+        "credibility": 0.78,
+        "publish_date": "2025-06-10"
+      }
+    },
+    {
+      "id": "SRC-02",
+      "type": "source",
+      "label": "SRC-02: NexusAI Official Press Release - Announcin...",
+      "metadata": {
+        "title": "NexusAI Official Press Release - Announcing Nexus-100B Frontier Intelligence",
+        "domain": "nexusai.company (Corporate Vendor PR)",
+        "credibility": 0.55,
+        "publish_date": "2025-05-15"
+      }
+    },
+    {
+      "id": "CLM-01",
+      "type": "claim",
+      "label": "CLM-01: Nexus-100B achieves 85.2% accuracy on the stand...",
+      "metadata": {
+        "statement": "Nexus-100B achieves 85.2% accuracy on the standardized 5-shot MMLU benchmark.",
+        "confidence": 0.9838,
+        "status": "VERIFIED",
+        "category": "Benchmark Performance"
+      }
+    },
+    {
+      "id": "CLM-04",
+      "type": "claim",
+      "label": "CLM-04: Nexus-100B employs a 100-billion parameter dens...",
+      "metadata": {
+        "statement": "Nexus-100B employs a 100-billion parameter dense transformer architecture.",
+        "confidence": 0.9725,
+        "status": "VERIFIED",
+        "category": "Model Architecture"
+      }
+    },
+    {
+      "id": "CLM-02",
+      "type": "claim",
+      "label": "CLM-02: Nexus-100B pre-training compute cost was strict...",
+      "metadata": {
+        "statement": "Nexus-100B pre-training compute cost was strictly constrained to under $500,000.",
+        "confidence": 0.023,
+        "status": "DISPUTED",
+        "category": "Compute Economics"
+      }
+    },
+    {
+      "id": "CLM-03",
+      "type": "claim",
+      "label": "CLM-03: Nexus-100B training corpus contains zero data c...",
+      "metadata": {
+        "statement": "Nexus-100B training corpus contains zero data contamination on benchmark test sets.",
+        "confidence": 0.0229,
+        "status": "DISPUTED",
+        "category": "Data Integrity"
+      }
+    },
+    {
+      "id": "SEC-01",
+      "type": "synthesis_section",
+      "label": "Section 1: Benchmark Performance",
+      "metadata": {
+        "title": "Section 1: Benchmark Performance",
+        "category": "Benchmark Performance"
+      }
+    },
+    {
+      "id": "SEC-02",
+      "type": "synthesis_section",
+      "label": "Section 2: Model Architecture",
+      "metadata": {
+        "title": "Section 2: Model Architecture",
+        "category": "Model Architecture"
+      }
+    },
+    {
+      "id": "SEC-03",
+      "type": "synthesis_section",
+      "label": "Section 3: Compute Economics",
+      "metadata": {
+        "title": "Section 3: Compute Economics",
+        "category": "Compute Economics"
+      }
+    },
+    {
+      "id": "SEC-04",
+      "type": "synthesis_section",
+      "label": "Section 4: Data Integrity",
+      "metadata": {
+        "title": "Section 4: Data Integrity",
+        "category": "Data Integrity"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "source": "SRC-01",
+      "target": "CLM-01",
+      "relation": "SUPPORT",
+      "weight": 0.91
+    },
+    {
+      "source": "SRC-03",
+      "target": "CLM-01",
+      "relation": "SUPPORT",
+      "weight": 0.88
+    },
+    {
+      "source": "SRC-04",
+      "target": "CLM-01",
+      "relation": "SUPPORT",
+      "weight": 0.7
+    },
+    {
+      "source": "SRC-02",
+      "target": "CLM-01",
+      "relation": "SUPPORT",
+      "weight": 0.5
+    },
+    {
+      "source": "SRC-01",
+      "target": "CLM-04",
+      "relation": "SUPPORT",
+      "weight": 0.87
+    },
+    {
+      "source": "SRC-03",
+      "target": "CLM-04",
+      "relation": "SUPPORT",
+      "weight": 0.85
+    },
+    {
+      "source": "SRC-01",
+      "target": "CLM-02",
+      "relation": "CONTRADICT",
+      "weight": 0.93
+    },
+    {
+      "source": "SRC-03",
+      "target": "CLM-02",
+      "relation": "CONTRADICT",
+      "weight": 0.9
+    },
+    {
+      "source": "SRC-04",
+      "target": "CLM-02",
+      "relation": "CONTRADICT",
+      "weight": 0.72
+    },
+    {
+      "source": "SRC-02",
+      "target": "CLM-02",
+      "relation": "SUPPORT",
+      "weight": 0.52
+    },
+    {
+      "source": "SRC-01",
+      "target": "CLM-03",
+      "relation": "CONTRADICT",
+      "weight": 0.9
+    },
+    {
+      "source": "SRC-03",
+      "target": "CLM-03",
+      "relation": "CONTRADICT",
+      "weight": 0.87
+    },
+    {
+      "source": "SRC-04",
+      "target": "CLM-03",
+      "relation": "CONTRADICT",
+      "weight": 0.7
+    },
+    {
+      "source": "SRC-02",
+      "target": "CLM-03",
+      "relation": "SUPPORT",
+      "weight": 0.51
+    },
+    {
+      "source": "CLM-01",
+      "target": "SEC-01",
+      "relation": "CITED_IN",
+      "weight": 1.0
+    },
+    {
+      "source": "CLM-04",
+      "target": "SEC-02",
+      "relation": "CITED_IN",
+      "weight": 1.0
+    },
+    {
+      "source": "CLM-02",
+      "target": "SEC-03",
+      "relation": "CITED_IN",
+      "weight": 1.0
+    },
+    {
+      "source": "CLM-03",
+      "target": "SEC-04",
+      "relation": "CITED_IN",
+      "weight": 1.0
+    }
+  ]
+}

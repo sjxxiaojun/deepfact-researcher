@@ -1,0 +1,42 @@
+graph LR
+    subgraph Sources ["1. Evidence Sources"]
+        SRC-01["SRC-01: ArXiv:2405.1120 - Rigorous Empirical Evalu...<br/>(Cred: 0.95)"]
+        SRC-03["SRC-03: Stanford HELM Independent Reproducibility ...<br/>(Cred: 0.92)"]
+        SRC-04["SRC-04: Semiconductor & AI Cluster Economics Quart...<br/>(Cred: 0.78)"]
+        SRC-02["SRC-02: NexusAI Official Press Release - Announcin...<br/>(Cred: 0.55)"]
+    end
+    subgraph Claims ["2. Extracted Claims & Verification"]
+        CLM-01["CLM-01: Nexus-100B achieves 85.2% accuracy on the stand...<br/>[0.98 - VERIFIED]"]:::verified
+        CLM-04["CLM-04: Nexus-100B employs a 100-billion parameter dens...<br/>[0.97 - VERIFIED]"]:::verified
+        CLM-02["CLM-02: Nexus-100B pre-training compute cost was strict...<br/>[0.02 - DISPUTED]"]:::disputed
+        CLM-03["CLM-03: Nexus-100B training corpus contains zero data c...<br/>[0.02 - DISPUTED]"]:::disputed
+    end
+    subgraph Report ["3. Synthesized Research Report"]
+        SEC-01["Section 1: Benchmark Performance"]
+        SEC-02["Section 2: Model Architecture"]
+        SEC-03["Section 3: Compute Economics"]
+        SEC-04["Section 4: Data Integrity"]
+    end
+
+    SRC-01 -->|Support (0.91)| CLM-01
+    SRC-03 -->|Support (0.88)| CLM-01
+    SRC-04 -->|Support (0.70)| CLM-01
+    SRC-02 -->|Support (0.50)| CLM-01
+    SRC-01 -->|Support (0.87)| CLM-04
+    SRC-03 -->|Support (0.85)| CLM-04
+    SRC-01 -.->|Contradict (0.93)| CLM-02
+    SRC-03 -.->|Contradict (0.90)| CLM-02
+    SRC-04 -.->|Contradict (0.72)| CLM-02
+    SRC-02 -->|Support (0.52)| CLM-02
+    SRC-01 -.->|Contradict (0.90)| CLM-03
+    SRC-03 -.->|Contradict (0.87)| CLM-03
+    SRC-04 -.->|Contradict (0.70)| CLM-03
+    SRC-02 -->|Support (0.51)| CLM-03
+    CLM-01 ==> SEC-01
+    CLM-04 ==> SEC-02
+    CLM-02 ==> SEC-03
+    CLM-03 ==> SEC-04
+
+    classDef verified fill:#d4edda,stroke:#28a745,stroke-width:2px,color:#155724;
+    classDef disputed fill:#fff3cd,stroke:#ffc107,stroke-width:2px,color:#856404;
+    classDef unverified fill:#f8d7da,stroke:#dc3545,stroke-width:2px,color:#721c24;
