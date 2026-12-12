@@ -1,0 +1,49 @@
+name: Offline tests
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  offline-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Run tests and the bundled JSON demo without networking
+        shell: bash
+        run: |
+          # Elevate only to create the network namespace, then drop privileges
+          # and clear the environment before running any repository code.
+          sudo -n /usr/bin/unshare --net -- /usr/bin/setpriv \
+            --reuid="$(id -u)" --regid="$(id -g)" --clear-groups --no-new-privs \
+            /usr/bin/env -i PATH=/usr/bin:/bin PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 \
+            /bin/bash -euo pipefail -s -- "$(command -v python)" <<'OFFLINE'
+          python_bin=$1
+          "$python_bin" -B -m pytest -q -p no:cacheprovider tests
+
+          workdir=$(mktemp -d)
+          trap 'rm -rf "$workdir"' EXIT
+          mkdir "$workdir/output"
+          "$python_bin" -B run_demo.py --scenario llm --json \
+            --output-dir "$workdir/output" > "$workdir/demo.json"
+          "$python_bin" - "$workdir/demo.json" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+
+          graph = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          assert graph["nodes"] and graph["edges"], "Expected a nonempty citation graph"
+          PY
+          test -z "$(ls -A "$workdir/output")"
+          git diff --exit-code -- citation_graph.json citation_graph.mmd
+          OFFLINE
