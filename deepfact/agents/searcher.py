@@ -43,8 +43,9 @@ class SearcherAgent:
         Returns:
             List of SourceDocument objects containing passages and credibility weights.
         """
-        if self.custom_corpus:
-            return self._filter_custom_corpus(self.custom_corpus, plan)
+        if self.custom_corpus is not None:
+            # Preserve all supplied evidence, including dissent and empty inputs.
+            return list(self.custom_corpus)
 
         target_scenario = scenario_override or self._infer_scenario(plan)
         scenario = get_scenario(target_scenario)
@@ -60,23 +61,3 @@ class SearcherAgent:
         if any(w in combined_text for w in ["voltsolid", "battery", "solid-state", "dendrite", "wh/kg", "soc"]):
             return "solid_state_battery"
         return "frontier_llm"
-
-    def _filter_custom_corpus(
-        self,
-        corpus: List[SourceDocument],
-        plan: ResearchPlan,
-    ) -> List[SourceDocument]:
-        """Simple keyword relevance filter for custom corpora."""
-        keywords = set()
-        for q in plan.search_queries:
-            keywords.update(q.lower().split())
-
-        scored_sources = []
-        for doc in corpus:
-            text = (doc.title + " " + " ".join(doc.passages)).lower()
-            score = sum(1 for kw in keywords if kw in text)
-            if score > 0 or not keywords:
-                scored_sources.append((score, doc))
-
-        scored_sources.sort(key=lambda item: (item[0], item[1].credibility_weight), reverse=True)
-        return [doc for _, doc in scored_sources]

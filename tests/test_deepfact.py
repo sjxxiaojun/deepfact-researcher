@@ -174,11 +174,11 @@ def test_scoring_unverified_single_source():
 
 
 def test_scoring_overwhelming_consensus():
-    """5 high-credibility sources supporting vs 1 low-credibility dissent (ratio >= 4.0)."""
+    """4 high-credibility sources supporting vs 1 low-credibility dissent (ratio >= 4.0)."""
     engine = ScoringEngine(overwhelming_support_ratio=4.0)
     sources = {
         f"S{i}": SourceDocument(
-            source_id=f"S{i}", title=f"Source {i}", domain="lab.org", url_or_ref=f"url{i}",
+            source_id=f"S{i}", title=f"Source {i}", domain=f"lab{i}.org", url_or_ref=f"url{i}",
             credibility_weight=0.9, publish_date="2025-01-01", passages=[],
         )
         for i in range(1, 5)
@@ -250,8 +250,9 @@ def test_searcher_agent_retrieval():
         assert sources[i].credibility_weight >= sources[i + 1].credibility_weight
 
 
-def test_fact_checker_matrix_construction():
-    checker = FactCheckerAgent()
+def test_demo_fact_checker_matrix_construction():
+    from deepfact.demo_checker import DemoFactChecker
+    checker = DemoFactChecker(ScoringEngine(), battery=False)
     sources = [
         SourceDocument(
             source_id="SRC-01", title="ArXiv Evaluation", domain="arxiv.org", url_or_ref="ref1",

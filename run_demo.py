@@ -96,6 +96,8 @@ def main():
     )
 
     console.print()
+    if custom_sources is not None:
+        scenario_label = "Supplied evidence"
     console.print(
         Panel(
             f"[bold cyan]DEEPFACT RESEARCHER[/bold cyan] :mag: [bold white]| Multi-Agent Fact Verification System[/bold white]\n"

@@ -16,7 +16,7 @@ class PlannerAgent:
     def __init__(self, name: str = "PlannerAgent"):
         self.name = name
 
-    def plan(self, query: Optional[str] = None, scenario_hint: str = "frontier_llm") -> ResearchPlan:
+    def plan(self, query: Optional[str] = None, scenario_hint: Optional[str] = "frontier_llm") -> ResearchPlan:
         """Generate a structured research plan from a query.
 
         Args:
@@ -26,6 +26,12 @@ class PlannerAgent:
         Returns:
             ResearchPlan with sub-questions, search queries, and target entities.
         """
+        if scenario_hint is None:
+            topic = (query or "").strip() or "Supplied evidence"
+            return ResearchPlan(
+                topic=topic, sub_questions=[topic], search_queries=[topic],
+                target_entities=self._extract_entities(topic),
+            )
         scenario = get_scenario(scenario_hint)
         effective_query = query.strip() if query and query.strip() else scenario["default_query"]
 
@@ -73,13 +79,13 @@ class PlannerAgent:
         """Decompose query into 3-4 structured sub-questions."""
         # If scenario matches query theme, return tailored sub-questions
         query_lower = query.lower()
-        if "nexus" in query_lower or "mmlu" in query_lower or "compute" in query_lower:
+        if "nexus-100b" in query_lower:
             return [
                 "Did Nexus-100B genuinely achieve 85.2% accuracy on the standardized MMLU benchmark?",
                 "Was the model pre-trained with total compute expenses under $500,000?",
                 "Is the pre-training dataset completely free of test-set data contamination?",
             ]
-        elif "voltsolid" in query_lower or "battery" in query_lower or "dendrite" in query_lower:
+        elif "voltsolid-gen3" in query_lower:
             return [
                 "Does VoltSolid-Gen3 achieve 550 Wh/kg gravimetric energy density?",
                 "Can the cell charge to 80% in 15 minutes without lithium dendrite formation?",
