@@ -214,3 +214,25 @@ All 15 tests pass deterministically in under 0.20 seconds.
 ## 6. License
 
 This project is licensed under the [MIT License](LICENSE) - see the LICENSE file for details.
+
+### Supplied evidence versus scripted scenarios
+
+Omitting custom_sources runs a scripted illustration. Passing a list (even
+an empty one) or using --sources selects evidence mode. Supply a curated
+corpus for one research question. The query labels the report and does
+not filter out dissent. Use unique source IDs outside CLM- and SEC-.
+
+Evidence mode compares normalized sentences in order. Use explicit model,
+metric, protocol and units, e.g. "Nova-X scored 85.2% on MMLU." Decimal
+quantities, selected unit conversions and simple negations are supported.
+Different frames abstain. Ranges, complex negation, ambiguous scope,
+cross-language paraphrases and comparisons across prompts require human
+review. No external retrieval, entailment model or accuracy guarantee is
+implied. VERIFIED means weighted agreement within the supplied corpus.
+
+Matching publisher domains, URL hosts, references (ignoring query/fragment)
+or whitespace/case-normalized full text link sources transitively. Only the
+strongest positive-weight vote per group per direction contributes. All
+cells remain available for inspection. This heuristic may merge independent
+studies on a shared host or miss rewritten syndication. Check provenance
+before publishing. Matrix size grows with distinct claims times documents.

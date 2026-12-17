@@ -8,6 +8,7 @@ Implements the Weighted Evidence Consensus formulation:
 - Classifies claims into VERIFIED, DISPUTED, or UNVERIFIED
 """
 
+from urllib.parse import urlsplit
 from typing import Dict, List, Tuple
 from deepfact.models import (
     AlignmentVerdict,
@@ -16,6 +17,35 @@ from deepfact.models import (
     ScoringMetrics,
     SourceDocument,
 )
+
+
+def _origins(sources):
+    """Merge transitive links by publisher, reference or copied document."""
+    parents = {}
+    seen = {}
+
+    def root(key):
+        while parents[key] != key:
+            parents[key] = parents[parents[key]]
+            key = parents[key]
+        return key
+
+    for sid, source in sources.items():
+        parents[sid] = sid
+        domain = source.domain.casefold().split(" (")[0].strip().removeprefix("www.")
+        ref = source.url_or_ref.strip().split("#")[0].split("?")[0].rstrip("/")
+        try:
+            host = (urlsplit(ref).hostname or "").removeprefix("www.")
+        except ValueError:
+            host = ""
+        body = " ".join(" ".join(source.passages).casefold().split())
+        keys = [("host", domain or host or "unknown"), ("host", host),
+                ("ref", ref), ("body", body)]
+        for kind, value in keys:
+            if value:
+                other = seen.setdefault((kind, value), sid)
+                parents[root(sid)] = root(other)
+    return {sid: root(sid) for sid in sources}
 
 
 class ScoringEngine:
@@ -64,6 +94,8 @@ class ScoringEngine:
         m_plus: float = 0.0
         m_minus: float = 0.0
 
+        origins = _origins(source_map)
+        best = {}
         for cell in cells:
             source = source_map.get(cell.source_id)
             if not source:
@@ -73,14 +105,20 @@ class ScoringEngine:
             rel = max(0.0, min(1.0, cell.relevance_score))
             effective_mass = cred * rel
 
-            if cell.verdict == AlignmentVerdict.SUPPORT and rel > 0.0:
-                m_plus += effective_mass
-                if cell.source_id not in supporting_sources:
-                    supporting_sources.append(cell.source_id)
-            elif cell.verdict == AlignmentVerdict.CONTRADICT and rel > 0.0:
-                m_minus += effective_mass
-                if cell.source_id not in contradicting_sources:
-                    contradicting_sources.append(cell.source_id)
+            if effective_mass <= 0 or cell.verdict == AlignmentVerdict.NEUTRAL:
+                continue
+            key = (origins[cell.source_id], cell.verdict)
+            best[key] = max(best.get(key, (0.0, "")), (effective_mass, cell.source_id))
+
+        # Keep every original quote in the matrix/DAG, but count at most
+        # one representative per direction and origin in the score.
+        for (_, verdict), (mass, sid) in best.items():
+            if verdict == AlignmentVerdict.SUPPORT:
+                m_plus += mass
+                supporting_sources.append(sid)
+            elif verdict == AlignmentVerdict.CONTRADICT:
+                m_minus += mass
+                contradicting_sources.append(sid)
 
         # 1. Base confidence ratio with Laplace smoothing
         base_ratio = (m_plus + self.epsilon) / (m_plus + m_minus + (2.0 * self.epsilon))
