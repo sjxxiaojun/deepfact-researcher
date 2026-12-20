@@ -95,9 +95,9 @@ class SynthesizerAgent:
         unverified = [c for c in claims if c.status.value == "UNVERIFIED"]
 
         lines = [
-            f"Multi-source cross-verification evaluated {len(claims)} atomic propositions across independent evidence bodies.",
-            f"Consensus Audit: {len(verified)} claims VERIFIED by independent corroboration, "
-            f"{len(disputed)} claims DISPUTED due to factual contradictions between vendor statements and empirical audits, "
+            f"Multi-source cross-verification evaluated {len(claims)} atomic propositions across supplied sources.",
+            f"Consensus Audit: {len(verified)} claims VERIFIED by grouped evidence, "
+            f"{len(disputed)} claims DISPUTED due to factual contradictions in the evidence, "
             f"and {len(unverified)} claims UNVERIFIED (insufficient multi-source corroboration).",
         ]
         return " ".join(lines)
@@ -147,13 +147,13 @@ class SynthesizerAgent:
                 if c.supporting_sources:
                     lines.append(f"- **Supporting Evidence** (`{', '.join(c.supporting_sources)}`):")
                     for cell in c.evidence_cells:
-                        if cell.verdict.value == "SUPPORT" and cell.relevance_score > 0:
+                        if cell.source_id in c.supporting_sources:
                             lines.append(f"  - `[{cell.source_id}]` (Relevance: {cell.relevance_score:.2f}): *\"{cell.evidence_quote}\"*")
 
                 if c.contradicting_sources:
                     lines.append(f"- **Contradicting Evidence / Refutations** (`{', '.join(c.contradicting_sources)}`):")
                     for cell in c.evidence_cells:
-                        if cell.verdict.value == "CONTRADICT" and cell.relevance_score > 0:
+                        if cell.source_id in c.contradicting_sources:
                             lines.append(f"  - `[{cell.source_id}]` (Relevance: {cell.relevance_score:.2f}): *\"{cell.evidence_quote}\"*")
 
                 if c.metrics:

@@ -9,6 +9,8 @@ from deepfact.agents.planner import PlannerAgent
 from deepfact.agents.searcher import SearcherAgent
 from deepfact.agents.fact_checker import FactCheckerAgent
 from deepfact.agents.synthesizer import SynthesizerAgent
+from deepfact.demo_checker import DemoFactChecker
+from deepfact.mock_corpus import get_scenario
 from deepfact.models import ResearchReport, SourceDocument
 from deepfact.scoring import ScoringEngine
 
@@ -63,13 +65,20 @@ class DeepFactPipeline:
         scenario = scenario_override or self.scenario_hint
 
         # Stage 1: Planning
-        plan = self.planner.plan(query=query, scenario_hint=scenario)
+        custom = self.searcher.custom_corpus is not None
+        plan = self.planner.plan(query=query, scenario_hint=None if custom else scenario)
 
         # Stage 2: Evidence Search & Ingestion
         sources = self.searcher.search(plan=plan, scenario_override=scenario)
 
         # Stage 3: Claim Extraction & Cross-Verification Matrix
-        verification_result = self.fact_checker.verify(sources=sources, plan=plan)
+        checker = self.fact_checker
+        if not custom:
+            checker = DemoFactChecker(
+                self.scoring_engine,
+                battery=get_scenario(scenario) is get_scenario("solid_state_battery"),
+            )
+        verification_result = checker.verify(sources=sources, plan=plan)
 
         # Stage 4: Synthesis & DAG Generation
         report = self.synthesizer.synthesize(
