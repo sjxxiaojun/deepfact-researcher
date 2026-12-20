@@ -1,5 +1,7 @@
 """Synthetic model measurements only. No network or model calls."""
 
+from graphlib import TopologicalSorter
+
 import pytest
 
 from deepfact.agents.fact_checker import FactCheckerAgent
@@ -115,3 +117,126 @@ def test_builtin_names_do_not_activate_demo():
         query="Nexus-100B compute", scenario_override="battery")
     assert [c.statement for c in report.verification_result.claims] == [text]
     assert "85.2%" not in report.markdown
+
+
+@pytest.mark.parametrize("left,right", [
+    ("Nova is available.", "Nova was available."),
+    ("Nova has 20 GB.", "Nova had 20 GB."),
+    ("Nova has scored 85% on MMLU.", "Nova had scored 85% on MMLU."),
+    ("Nova scores 85% on MMLU.", "Nova scored 85% on MMLU."),
+    ("Nova latency is 250 ms.", "Nova latency was 300 ms."),
+    ("Nova supports tools.", "Nova did not support tools."),
+    ("Nova was available.", "Nova is not available."),
+    ("Nova supports tools in 2024.", "Nova supports tools in 2025."),
+    ("Nova supports tools since 2024.", "Nova supports tools since 2025."),
+    ("Nova supports tools for 5 years.", "Nova supports tools for 6 years."),
+    ("Nova supports tools as of March 1, 2025.", "Nova supports tools as of March 2, 2025."),
+    ("Nova supports tools on 2025/01/01.", "Nova supports tools on 2025/02/01."),
+    ("Nova supports tools before 2025.", "Nova supports tools after 2025."),
+    ("Nova supports tools from 2024 to 2025.", "Nova supports tools from 2025 to 2026."),
+    ("Nova 2024年支持工具。", "Nova 2025年支持工具。"),
+    ("Nova supports tools on day 1.", "Nova supports tools on day 2."),
+    ("Nova scores 85% in 2024.", "Nova scores 85% in 2025."),
+    ("Nova is available.", "Nova has been available."),
+    ("Nova supported tools.", "Nova supports tools."),
+    ("Nova supports tools.", "Nova failed to support tools."),
+    ("Nova had 20 GB.", "Nova does not have 20 GB."),
+    ("Nova supports tools in March 2024.", "Nova supports tools in March 2025."),
+    ("Nova supports tools in Q1 2024.", "Nova supports tools in Q1 2025."),
+    ("Nova is available at 12:00.", "Nova is available at 13:00."),
+    ("Nova is available after 5 seconds.", "Nova is available after 6 seconds."),
+    ("Nova 4.1 supported tools.", "Nova 4.2 supported tools."),
+    ("Nova 4.1 had 20 GB.", "Nova 4.2 had 20 GB."),
+    ("Nova can support tools.", "Nova supports tools."),
+    ("Nova models are available.", "Nova models were available."),
+])
+def test_temporal_scope_pipeline(left, right):
+    report = run(doc("a", left), doc("b", right))
+    result = report.verification_result
+    assert {c.statement for c in result.claims} == {left, right}
+    assert len(result.matrix) == 4
+    for claim in result.claims:
+        own, other = ("a", "b") if claim.statement == left else ("b", "a")
+        assert claim.status == ClaimStatus.UNVERIFIED
+        assert claim.metrics.supporting_mass == 0.95
+        assert claim.metrics.contradicting_mass == 0
+        assert result.get_cell(claim.claim_id, own).verdict == V.SUPPORT
+        assert result.get_cell(claim.claim_id, own).evidence_quote == claim.statement
+        assert result.get_cell(claim.claim_id, other).verdict == V.NEUTRAL
+        assert result.get_cell(claim.claim_id, other).evidence_quote == ""
+        assert not any(e.source == other and e.target == claim.claim_id for e in report.dag.edges)
+    ids = {node.id for node in report.dag.nodes}
+    assert len(ids) == len(report.dag.nodes)
+    assert all(e.source in ids and e.target in ids for e in report.dag.edges)
+    assert {e.relation for e in report.dag.edges} == {"SUPPORT", "CITED_IN"}
+    order = TopologicalSorter({node: set() for node in ids})
+    for edge in report.dag.edges:
+        order.add(edge.target, edge.source)
+    assert set(order.static_order()) == ids
+
+
+@pytest.mark.parametrize("left,right", [
+    ("Nova scored 85% on MMLU in 2024.", "Nova achieved 85.0 percent on MMLU in 2024."),
+    ("Nova scores 85% on MMLU.", "Nova achieves 85.0 percent on MMLU."),
+    ("Nova supported tools in 2024.", "Nova did support tools in 2024."),
+    ("Nova latency was 250 ms in 2024.", "Nova latency was 0.25 s in 2024."),
+    ("Nova scored 85% from 2024 to 2025.", "Nova achieved 85.0 percent from 2024 to 2025."),
+    ("Nova responds in 250 ms.", "Nova responds in 0.25 s."),
+])
+def test_same_time_consensus_pipeline(left, right):
+    result = run(doc("a", left), doc("b", right)).verification_result
+    assert len(result.claims) == 1
+    assert result.claims[0].status == ClaimStatus.VERIFIED
+    assert result.claims[0].metrics.supporting_mass == 1.9
+    assert all(cell.verdict == V.SUPPORT for cell in result.matrix)
+
+
+@pytest.mark.parametrize("left,right", [
+    ("Nova scored 85% on MMLU in 2024.", "Nova scored 80% on MMLU in 2024."),
+    ("Nova scores 85% on MMLU.", "Nova does not score 85% on MMLU."),
+    ("Nova scored 85% on MMLU.", "Nova didn't score 85% on MMLU."),
+    ("Nova supported tools.", "Nova did not support tools."),
+    ("Nova supports tools.", "Nova doesn't support tools."),
+    ("Nova was available.", "Nova wasn't available."),
+    ("Nova has scored 85%.", "Nova hasn't scored 85%."),
+    ("Nova had 20 GB.", "Nova did not have 20 GB."),
+    ("Nova supports tools.", "Nova fails to support tools."),
+    ("Nova scored 85% on 2025/03/01.", "Nova scored 80% on 2025/03/01."),
+    ("Nova scored 85% after 5 seconds.", "Nova scored 80% after 5 seconds."),
+])
+def test_same_time_conflict_pipeline(left, right):
+    report = run(doc("a", left), doc("b", right))
+    result = report.verification_result
+    assert len(result.claims) == 2
+    assert all(c.status == ClaimStatus.DISPUTED for c in result.claims)
+    assert all(c.metrics.contradicting_mass == 0.95 for c in result.claims)
+    assert sum(cell.verdict == V.CONTRADICT for cell in result.matrix) == 2
+    assert sum(e.relation == "CONTRADICT" for e in report.dag.edges) == 2
+
+
+@pytest.mark.parametrize("statement", [
+    "Nova will support tools.",
+    "Nova would support tools.",
+    "Nova may support tools.",
+    "If enabled, Nova supports tools.",
+    "Nova supports tools unless disabled.",
+    "Nova supports tools today.",
+    "Nova supports tools last year.",
+    "Nova supports tools 3 days ago.",
+    "Nova supports tools during the next quarter.",
+    "Nova supports tools during the last 5 years.",
+    "Nova is currently available.",
+    "Nova has not supported tools until 2024.",
+    "Nova no longer supports tools.",
+    "Nova scored between 80% and 85%.",
+    "Nova scored 80-85%.",
+    "Nova supports tools on 2025-01-01.",
+])
+def test_ambiguous_temporal_or_modal_claims_abstain(statement):
+    # Relative times are not resolved using publication dates.
+    a = doc("a", statement)
+    b = doc("b", statement.swapcase())
+    b.publish_date = "2026-12-19"
+    result = run(a, b).verification_result
+    assert not result.claims
+    assert not result.matrix
